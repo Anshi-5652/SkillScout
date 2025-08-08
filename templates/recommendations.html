@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Career Recommendations - SkillScout{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Your Career Recommendations</h2>
+    
+    {% for career in recommendations %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>{{ career.career }}</h3>
+            <p class="text-muted">{{ career.category }}</p>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Match Score:</strong> {{ "%.1f"|format(career.match_score * 100) }}%</p>
+                    <p><strong>Required Education:</strong> {{ career.education_requirements }}</p>
+                    <p><strong>Required Skills:</strong> {{ career.required_skills }}</p>
+                    <p><strong>Median Salary:</strong> ₹{{ "{:,.0f}".format(career.salary_median) }} per annum</p>
+                    <p><strong>Growth Rate:</strong> {{ "%.1f"|format(career.growth_rate) }}%</p>
+                    <p><strong>Market Demand:</strong> {{ career.market_demand }}/5</p>
+                </div>
+                <div class="col-md-6">
+                    <h4>Recommended Colleges</h4>
+                    {% for tier in ['Tier 1', 'Tier 2', 'Tier 3'] %}
+                        {% set colleges = career.id|get_college_recommendations(tier) %}
+                        {% if colleges %}
+                            <div class="mb-3">
+                                <h5>{{ tier }}</h5>
+                                {% for college in colleges %}
+                                    <div class="card mb-2">
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ college.name }}</h6>
+                                            <p class="card-text">
+                                                <strong>Location:</strong> {{ college.location }}<br>
+                                                <strong>Fees:</strong> {{ college.fees }}<br>
+                                                <strong>Acceptance Rate:</strong> {{ college.acceptance_rate }}<br>
+                                                <strong>Average GPA Required:</strong> {{ college.avg_gpa }}<br>
+                                                <strong>Programs Offered:</strong> {{ college.programs|join(', ') }}<br>
+                                                <strong>Ranking:</strong> {{ college.ranking }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %} 
